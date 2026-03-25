@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Essência App | Protótipo Corrigido</title>
+    
+    <!-- Fontes e Ícones -->
+    <link href="https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- GSAP para Animações -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <style>
+        :root {
+            --azul: #4682b4;
+            --azul-claro: #f0f7ff;
+            --amarelo: #fdbd10;
+            --branco: #ffffff;
+            --texto: #2c3e50;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: 'Comfortaa', cursive;
+            background-color: var(--azul-claro);
+            color: var(--texto);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Moldura do Telemóvel */
+        #app-container {
+            width: 100%;
+            max-width: 380px;
+            height: 90vh;
+            background: white;
+            border-radius: 40px;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            overflow: hidden;
+            border: 8px solid #333;
+        }
+
+        /* Ecrãs */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 25px;
+            display: none; /* Escondido por defeito */
+            flex-direction: column;
+            background: white;
+            overflow-y: auto;
+        }
+
+        .active { 
+            display: flex !important; /* Mostra apenas o ecrã ativo */
+            z-index: 10;
+        }
+
+        /* UI Elements */
+        h2 { font-family: 'Sniglet', cursive; color: var(--azul); text-align: center; margin-bottom: 15px; }
+        .btn { 
+            width: 100%; padding: 16px; border-radius: 50px; border: none; 
+            background: var(--azul); color: white; font-family: 'Sniglet', cursive; 
+            font-size: 1.1rem; cursor: pointer; margin-bottom: 10px;
+            box-shadow: 0 4px 10px rgba(70, 130, 180, 0.3);
+        }
+        .btn-secondary { background: var(--amarelo); }
+
+        input, textarea { 
+            width: 100%; padding: 15px; margin-bottom: 15px; border-radius: 15px; 
+            border: 1px solid #ddd; font-family: 'Comfortaa', cursive; 
+        }
+
+        /* Opções de Agendamento */
+        .option-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .option-btn { border: 2px solid #eee; padding: 12px; border-radius: 15px; text-align: center; cursor: pointer; font-size: 0.8rem; }
+        .option-btn i { display: block; font-size: 1.5rem; margin-bottom: 5px; color: var(--azul); }
+        .option-btn.selected { border-color: var(--azul); background: var(--azul-claro); }
+
+        /* Galeria */
+        .gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .photo-item { border-radius: 15px; overflow: hidden; border: 3px solid transparent; }
+        .photo-item.selected { border-color: var(--azul); }
+        .photo-item img { width: 100%; height: 120px; object-fit: cover; }
+
+        /* Animação do Mascote */
+        @keyframes bounceMascot {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .mascote-img { animation: bounceMascot 2s infinite ease-in-out; }
+
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        
+        <!-- ECRÃ 1: LOGIN -->
+        <div id="screen-login" class="screen active" style="justify-content: center; align-items: center;">
+            <img src="logo.png" style="width: 180px; margin-bottom: 20px; mix-blend-mode: multiply;">
+            <h2>Olá, Família!</h2>
+            <input type="email" placeholder="Email">
+            <input type="password" placeholder="Senha">
+            <button class="btn" onclick="showScreen('screen-home')">ENTRAR</button>
+            <img src="mascoteessenciajoi.png" class="mascote-img" style="width: 80px; margin-top: 20px;">
+        </div>
+
+        <!-- ECRÃ 2: HOME -->
+        <div id="screen-home" class="screen" style="justify-content: center; align-items: center;">
+            <h2>O que vamos fazer?</h2>
+            <button class="btn" onclick="showScreen('screen-code')">MEUS ENSAIOS</button>
+            <button class="btn btn-secondary" onclick="showScreen('screen-agendar')">AGENDAR NOVO</button>
+            <p onclick="showScreen('screen-login')" style="margin-top: 20px; color: #999; cursor: pointer;">Sair</p>
+        </div>
+
+        <!-- ECRÃ 3: AGENDAR -->
+        <div id="screen-agendar" class="screen">
+            <div style="display: flex; align-items: center; margin-bottom: 20px;">
+                <i class="fas fa-arrow-left" onclick="showScreen('screen-home')" style="cursor:pointer; color: var(--azul);"></i>
+                <h2 style="flex:1; margin: 0;">Nova Sessão</h2>
+            </div>
+            <div class="option-group">
+                <div class="option-btn" onclick="selectOpt(this)"><i class="fas fa-baby"></i> Newborn</div>
+                <div class="option-btn" onclick="selectOpt(this)"><i class="fas fa-users"></i> Família</div>
+            </div>
+            <input type="date">
+            <textarea placeholder="Algum detalhe especial?"></textarea>
+            <button class="btn" onclick="showScreen('screen-success')">MARCAR AGORA</button>
+        </div>
+
+        <!-- ECRÃ 4: SUCESSO -->
+        <div id="screen-success" class="screen" style="justify-content: center; align-items: center; text-align: center;">
+            <i class="fas fa-check-circle" style="font-size: 4rem; color: #2ecc71; margin-bottom: 20px;"></i>
+            <h2>Agendado!</h2>
+            <p>A Joicelina entrará em contacto brevemente.</p>
+            <img src="mascoteessenciajoi.png" style="width: 100px; margin: 20px 0;">
+            <button class="btn" onclick="showScreen('screen-home')">VOLTAR</button>
+        </div>
+
+        <!-- ECRÃ 5: CÓDIGO -->
+        <div id="screen-code" class="screen" style="justify-content: center; align-items: center;">
+            <h2>Código do Ensaio</h2>
+            <input type="text" id="ensaioCode" placeholder="CÓDIGO" style="text-align: center; letter-spacing: 5px;">
+            <button class="btn" onclick="checkEnsaioCode()">DESBLOQUEAR</button>
+            <p onclick="showScreen('screen-home')" style="margin-top: 20px; color: #999; cursor: pointer;">Voltar</p>
+        </div>
+
+        <!-- ECRÃ 6: GALERIA -->
+        <div id="screen-gallery" class="screen">
+            <div style="display: flex; align-items: center; margin-bottom: 20px;">
+                <i class="fas fa-arrow-left" onclick="showScreen('screen-home')" style="cursor:pointer; color: var(--azul);"></i>
+                <h2 style="flex:1; margin: 0;">Fotos</h2>
+            </div>
+            <div class="gallery-grid">
+                <div class="photo-item" onclick="this.classList.toggle('selected')"><img src="PHOT9545.JPG"></div>
+                <div class="photo-item" onclick="this.classList.toggle('selected')"><img src="DSCF9315.JPG"></div>
+                <div class="photo-item" onclick="this.classList.toggle('selected')"><img src="PHOT9366.JPG"></div>
+                <div class="photo-item" onclick="this.classList.toggle('selected')"><img src="DSCF9363.JPG"></div>
+            </div>
+            <button class="btn btn-secondary" style="margin-top: 20px;"><i class="fas fa-download"></i> TRANSFERIR</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Função para mudar de ecrã
+        function showScreen(screenId) {
+            console.log("A mudar para: " + screenId); // Debug para veres no navegador
+
+            // 1. Esconde todos os ecrãs
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(s => s.classList.remove('active'));
+
+            // 2. Mostra o ecrã pretendido
+            const nextScreen = document.getElementById(screenId);
+            if (nextScreen) {
+                nextScreen.classList.add('active');
+                
+                // Animação de entrada
+                gsap.fromTo(nextScreen, 
+                    { opacity: 0, x: 20 }, 
+                    { opacity: 1, x: 0, duration: 0.4 }
+                );
+            }
+        }
+
+        // Seleção de opções (Agendamento)
+        function selectOpt(el) {
+            el.parentElement.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        // Validação do código do ensaio
+        function checkEnsaioCode() {
+            const code = document.getElementById('ensaioCode').value.toUpperCase();
+            // Para teste, qualquer código passa
+            showScreen('screen-gallery');
+        }
+    </script>
+</body>
+</html>
